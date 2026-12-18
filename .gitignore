@@ -18,3 +18,9 @@ __pycache__/
 # Selected publication figures explicitly shared by the author.
 !/figures/*.png
 !/figures/*.pdf
+
+/paper/results/
+/paper/data/
+/paper/.venv/
+!/paper/sources.csv
+!/paper/variables.csv
