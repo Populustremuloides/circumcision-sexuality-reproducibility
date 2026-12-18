@@ -1,67 +1,20 @@
-# Circumcision status and reported male–male sexual behavior
+# Circumcision status, sexual behavior and sexual identity in NHANES
 
-## Research question
+The [current manuscript workflow](paper/README.md) starts from 18 public CDC files. It uses 1999–2016 for lifetime behavior and 2001–2016 for comparisons involving identity. The sample consists of men aged 20–59 years. The analyses are exploratory.
 
-Is circumcision status associated with reported lifetime male–male sexual behavior in U.S. men? This repository reproduces an exploratory observational analysis. It does not establish a causal or developmental mechanism.
-
-## Dataset and eligible population
-
-Primary behavior analysis: NHANES 1999–2016, nine two-year cycles; respondents recorded as male, ages 20–59, with positive examination weights. Each model uses its required complete cases. Public source files are downloaded and checksum-verified.
-
-## Outcome, exposure and covariates
-
-The final primary outcome (selected during exploratory development, not prospectively) is reported lifetime male–male sexual behavior, harmonized across questionnaire changes. Exposure is self-reported circumcision, with intact men as reference. Adjustment includes linear and quadratic age, survey cycle, race/ethnicity, education and nativity. Survey-weighted logistic regression uses Taylor-linearized standard errors and finite design degrees of freedom, preserving examination weights, strata, PSUs and domain estimation. [Methods](docs/methods.md) · [Executable specifications](config/analyses.json).
-
-## Primary frequentist estimate
-
-| Question | N | Events | Adjusted OR (95% CI) | p |
-|---|---|---|---|---|
-| Lifetime male–male behavior (1999–2016) | 12973 | 662 | 1.47 (1.15–1.88) | 0.0023 |
-| Gay/bisexual versus heterosexual identity (2005–2016) | 8962 | 333 | 1.25 (0.85–1.84) | 0.2471 |
-| Gay versus heterosexual identity (2005–2016) | 8825 | 196 | 1.52 (0.95–2.42) | 0.0803 |
-| Bisexual versus heterosexual identity (2005–2016) | 8766 | 137 | 0.94 (0.49–1.79) | 0.8453 |
-
-Intervals are 95% confidence intervals; primary p-values are nominal and two-sided. Identity is distinct from behavior. [Result-to-code guide](docs/results.md).
-
-## Sensitivity analyses
-
-The pooled analysis includes exclusions of 1999–2000, the original 2005–2016 window, direct questions in 2009–2016, and two earlier-screening-zero sensitivity checks. [Pooled methods and skip audit](docs/pooled_analysis.md).
-
-Retained analyses cover alternate populations and periods, income and age specifications, specific sexual practices, identity-defined subgroups and explanatory contrasts. Identity and the retained practice/subgroup extensions remain explicitly limited to their original 2005–2016 or 2009–2016 windows. Their original multiplicity corrections and failed-model records are preserved. [Results and code](docs/extension_results.md).
-
-## Figures and assumptions
-
-[View/download the two selected figures](figures/README.md): timing mixtures and hypothetical binary confounding. Both use the same model-standardized probabilities over circumcised complete cases. These are point scenarios with assumed shares, not observed timing-specific effects or probabilities that a mechanism is true. The [timing source audit](analyses/timing/sources.md) and [methods](analyses/timing/methods.md) distinguish historical counts from assumptions. The before-18 figure component is not infant-specific.
-
-## Reproduction
-
-Python 3.10 or 3.11 is required. From a checkout of this repository:
+After [installing the dependencies](paper/README.md#setup-and-run), run
 
 ```sh
-python -m pip install -r requirements.txt
-python scripts/reproduce.py
-python -m analyses.figures.reproduce
-python -m scripts.build_results --check
+cd paper
+Rscript --vanilla run.R
 ```
 
-The first reproduction command downloads and verifies the current and earlier NHANES source files, runs the retained models and validation, exports fitted coefficients, generates timing scenarios and both figures, and rebuilds numerical documentation. The separate figure command is also available for rerendering without refitting. Generated figures are under `outputs/selected_figures/`; committed publication copies are under `figures/`. Data and full model artifacts remain local and ignored by Git. Initial downloading requires internet access.
+See the [result-to-code index](paper/README.md#where-each-result-comes-from), [questionnaire and source manifest](paper/sources.csv), [variable definitions](paper/variables.csv) and [validation checks](paper/R/checks.R). Results, figures and the run record are created locally. The paper directory is self-contained and also runs from an extracted archive.
 
-Use `python scripts/reproduce.py --offline` for verified cached inputs. The [optional Maloney supplement](docs/methods.md#separate-maloney-supplement) is preserved as a separate research artifact outside the NHANES manuscript; add `--with-maloney` to download its additional source, run it and validate it. It is not pooled with NHANES. Add `--r-check` for independent R `survey` comparisons; R is not required for routine reproduction.
+## Interpretation
 
-To rerun a single registered model after harmonization:
+Lifetime experience and reported sexual identity are different outcomes. The combined gay or bisexual comparison is included alongside both component comparisons. The two behavioral associations persisted under Holm correction across eight comparisons. The gay versus heterosexual comparison was sensitive to which tests were included. The [model code](paper/R/models.R) reports nominal and adjusted values together. [Timing and confounding scenarios](paper/R/uncertainty.R) quantify assumptions that would reproduce the adjusted differences.
 
-```sh
-python -m analyses.nhanes.run --analysis nhanes.msm_ever.adjusted
-```
+## Earlier analyses
 
-## Historical period comparisons and publication tables
-
-`python -m analyses.nhanes.descriptive` generates the demographic Table 1 and sequential exclusions from the exported primary sample. These are also generated by the default workflow.
-
-Add `--with-replication` to run the separately specified NHANES 1999–2004 temporal test; its [fixed specification](analyses/replication/specification.md) was committed before estimating associations. This is retained historical analysis, now overlapping the pooled primary sample; it is no longer independent confirmation. [Replication results](docs/replication_results.md). Add `--r-check` to verify both periods in R.
-
-## Validation and limitations
-
-[Validation](docs/validation.md) covers coding, source hashes, samples, weights, domain variance, numerical stability, Taylor/jackknife consistency, frozen regression references, fitted-model exports and mixture reconstruction. [GitHub Actions](.github/workflows/reproduce.yml) runs the core workflow and optional R checks. Numerical agreement is not independent replication.
-
-The broader analytical search was not preregistered; the primary p-value is nominal. [Analytical history](docs/analytical_history.md) records methodological development. Unmeasured childhood context, timing, geography, reporting and selection remain unresolved. Model-standardized associations do not identify causal effects. The manuscript itself is not included or modified by this pipeline.
+The [earlier workflow](README_historical.md) and its supporting directories outside paper/ preserve the 2005–2016 identity analysis and other historical work. Its tables and single-outcome figures use earlier specifications. Use the paper/ directory for the current manuscript, including both three-outcome figures and their uncertainty calculations.
